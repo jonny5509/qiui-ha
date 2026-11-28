@@ -27,7 +27,7 @@
       },
       "device": {
         "title": "Add a QIUI device",
-        "description": "Pick one of the {count} nearby Bluetooth devices. Devices that advertise a QIUI service are listed first.\n\nIf your device is not listed, wake it up (for example press its button), reopen this dialog, or choose *Enter a Bluetooth address manually*.",
+        "description": "Pick one of the {count} nearby Bluetooth devices that advertise a known QIUI service UUID.\n\nIf your device is not listed, wake it up (for example press its button), reopen this dialog, or choose *Enter a Bluetooth address manually*.",
         "data": {
           "bluetooth_address": "Device",
           "name": "Name"
@@ -64,6 +64,7 @@
     },
     "abort": {
       "already_configured": "This device is already configured.",
+      "not_qiui_device": "This device does not expose a supported QIUI Bluetooth profile.",
       "reauth_successful": "Re-authentication was successful.",
       "unknown": "Unexpected error, check the Home Assistant log for details.",
       "unsupported_device": "This model is not supported by the public QIUI API."

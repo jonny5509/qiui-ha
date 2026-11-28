@@ -26,7 +26,9 @@ from .const import (
     CMD_UNLOCK,
     FORMAT_AUTO,
     FamilySpec,
+    families_for_service_uuids,
     family_for_service_uuids,
+    normalise_uuid,
 )
 from .exceptions import QiuiBleError, QiuiDeviceUnavailable
 from .payload import decode_payload
@@ -322,20 +324,39 @@ class QiuiBleTransport:
             return None
 
 
-async def async_probe_family(
-    hass: HomeAssistant, address: str, *, timeout: float = 10.0
-) -> FamilySpec | None:
-    """Identify a device by briefly connecting and reading its GATT services.
+def _service_has_qiui_profile(service: Any, family: FamilySpec) -> bool:
+    """Return True when a GATT service exposes the family's expected chars."""
+    write_uuid = normalise_uuid(family.write_uuid) if family.write_uuid else None
+    notify_uuid = normalise_uuid(family.notify_uuid) if family.notify_uuid else None
+    if not write_uuid or not notify_uuid:
+        return False
 
-    The config flow uses this when a device does not advertise its service UUID
-    and the QIUI platform does not know its model yet.  Every failure is
-    swallowed: the user can always pick the model manually.
+    chars = {
+        normalise_uuid(char.uuid): {prop.lower() for prop in char.properties}
+        for char in service.characteristics
+    }
+    write_props = chars.get(write_uuid, set())
+    notify_props = chars.get(notify_uuid, set())
+    return bool(write_props & {"write", "write-without-response"}) and bool(
+        notify_props & {"notify", "indicate"}
+    )
+
+
+async def async_probe_family_profile(
+    hass: HomeAssistant, address: str, *, timeout: float = 10.0
+) -> tuple[FamilySpec | None, bool]:
+    """Probe a device and return ``(family, probed)``.
+
+    ``probed`` is ``True`` when the device was connected and its GATT services
+    were inspected. A ``(None, True)`` result means the device was reachable but
+    does not expose a QIUI write/notify profile. ``(None, False)`` means the
+    device could not be reached.
     """
     ble_device = bluetooth.async_ble_device_from_address(
         hass, address, connectable=True
     )
     if ble_device is None:
-        return None
+        return None, False
 
     client: BleakClient | None = None
     try:
@@ -347,18 +368,42 @@ async def async_probe_family(
             timeout=timeout,
             use_services_cache=True,
         )
-        family = family_for_service_uuids(
-            service.uuid for service in client.services
+        for service in client.services:
+            families = families_for_service_uuids([service.uuid])
+            for family in families:
+                if _service_has_qiui_profile(service, family):
+                    _LOGGER.debug(
+                        "%s probed as %s (%s)",
+                        address,
+                        family.name,
+                        service.uuid,
+                    )
+                    return family, True
+        _LOGGER.debug(
+            "%s exposes no QIUI GATT profile; services=%s",
+            address,
+            [service.uuid for service in client.services],
         )
-        if family is not None:
-            _LOGGER.debug("%s probed as %s", address, family.name)
-        return family
+        return None, True
     except (BleakError, TimeoutError) as err:
         _LOGGER.debug("Could not probe %s: %s", address, err)
-        return None
+        return None, False
     finally:
         if client is not None:
             try:
                 await client.disconnect()
             except BleakError:  # pragma: no cover - best effort cleanup
                 _LOGGER.debug("Ignoring error while disconnecting", exc_info=True)
+
+
+async def async_probe_family(
+    hass: HomeAssistant, address: str, *, timeout: float = 10.0
+) -> FamilySpec | None:
+    """Identify a device by briefly connecting and reading its GATT services.
+
+    A match requires the expected QIUI write/notify characteristics, not just a
+    shared service UUID. Every failure is swallowed: the caller can fall back to
+    manual selection.
+    """
+    family, _probed = await async_probe_family_profile(hass, address, timeout=timeout)
+    return family

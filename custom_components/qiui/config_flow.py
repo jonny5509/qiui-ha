@@ -17,7 +17,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 
 from .api import QiuiApiClient
-from .ble import async_probe_family
+from .ble import async_probe_family, async_probe_family_profile
 from .const import (
     COMMAND_FORMATS,
     CONF_ADDRESS,
@@ -355,11 +355,16 @@ class QiuiConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(address)
         self._abort_if_unique_id_configured()
 
+        family = family_for_service_uuids(discovery_info.service_uuids)
+        probed_family, probed = await async_probe_family_profile(self.hass, address)
+        if probed and probed_family is None:
+            return self.async_abort(reason="not_qiui_device")
+        if probed_family is not None:
+            family = probed_family
+
         self._discovered_address = address
         self._discovered_name = (discovery_info.name or "").strip()
-        self._discovered_family = family_for_service_uuids(
-            discovery_info.service_uuids
-        )
+        self._discovered_family = family
         self.context["title_placeholders"] = {
             "name": self._discovered_name or address,
         }
@@ -469,7 +474,6 @@ class QiuiConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> tuple[dict[str, str], dict[str, BluetoothServiceInfoBleak]]:
         """Return the nearby devices that can be added, keyed by address."""
         matches: dict[str, BluetoothServiceInfoBleak] = {}
-        others: dict[str, BluetoothServiceInfoBleak] = {}
         configured = {
             (entry.unique_id or entry.data.get(CONF_ADDRESS, "")).upper()
             for entry in self._async_current_entries(include_ignore=False)
@@ -483,12 +487,8 @@ class QiuiConfigFlow(ConfigFlow, domain=DOMAIN):
                 continue
             if family_for_service_uuids(info.service_uuids) is not None:
                 matches.setdefault(address, info)
-            elif info.name:
-                others.setdefault(address, info)
 
-        # Only fall back to unrelated devices when nothing matches, otherwise
-        # the list would contain every phone and speaker in the room.
-        devices = matches or dict(list(others.items())[:20])
+        devices = matches
 
         ordered = sorted(
             devices.items(),
