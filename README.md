@@ -75,11 +75,16 @@ folder and restart.
 
 ## ESP32 Bluetooth proxy
 
-Flash [`esphome/qiui-ble-proxy.yaml`](esphome/qiui-ble-proxy.yaml) to an ESP32
-within a few metres of the device:
+The ESP32 is a plain, general-purpose Bluetooth proxy — not a QIUI-specific
+bridge. Home Assistant keeps doing the protocol work; the board just relays the
+BLE link, so it works for any BLE integration you add later and needs no cloud
+credentials at all.
+
+Flash [`esphome/ble-proxy.yaml`](esphome/ble-proxy.yaml) to an ESP32 within a
+few metres of the device:
 
 ```bash
-esphome run esphome/qiui-ble-proxy.yaml
+esphome run esphome/ble-proxy.yaml
 ```
 
 The board needs no QIUI credentials; it only relays GATT connections. The

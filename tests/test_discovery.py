@@ -5,10 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from custom_components.qiui.ble import _service_has_qiui_profile
 from custom_components.qiui.const import (
+    CELLMATE,
     FAMILIES,
     KEYPOD,
     METAL_LOCK,
+    METAL_SHAKE,
     PEAR_FLOWER,
     SERVICE_UUID_FAMILIES,
     families_for_service_uuids,
@@ -82,3 +85,73 @@ def test_manifest_matches_the_known_profiles() -> None:
 
     assert matched == expected
     assert all(entry.get("connectable") for entry in matchers)
+
+
+class _FakeChar:
+    def __init__(self, uuid: str, properties: list[str]) -> None:
+        self.uuid = uuid
+        self.properties = properties
+
+
+class _FakeService:
+    def __init__(self, uuid: str, characteristics: list[_FakeChar]) -> None:
+        self.uuid = uuid
+        self.characteristics = characteristics
+
+
+def test_service_profile_requires_expected_write_notify_chars() -> None:
+    """A shared service UUID is not enough; the QIUI chars must be present."""
+    service = _FakeService(
+        "0000fee5-0000-1000-8000-00805f9b34fb",
+        [
+            _FakeChar("00003ff5-0000-1000-8000-00805f9b34fb", ["write"]),
+            _FakeChar("00003ff6-0000-1000-8000-00805f9b34fb", ["notify"]),
+        ],
+    )
+
+    assert _service_has_qiui_profile(service, METAL_LOCK)
+    assert _service_has_qiui_profile(service, METAL_SHAKE)
+
+
+def test_service_profile_rejects_lookalike_service() -> None:
+    """A non-QIUI device using the same service UUID should not match."""
+    service = _FakeService(
+        "0000fee5-0000-1000-8000-00805f9b34fb",
+        [
+            _FakeChar("0000abcd-0000-1000-8000-00805f9b34fb", ["write"]),
+            _FakeChar("0000abce-0000-1000-8000-00805f9b34fb", ["notify"]),
+        ],
+    )
+
+    assert not _service_has_qiui_profile(service, METAL_LOCK)
+    assert not _service_has_qiui_profile(service, METAL_SHAKE)
+
+
+def test_service_profile_checks_properties() -> None:
+    """Characteristic UUIDs alone are not enough; properties must match."""
+    service = _FakeService(
+        "0000fff0-0000-1000-8000-00805f9b34fb",
+        [
+            _FakeChar("0000fff1-0000-1000-8000-00805f9b34fb", ["notify"]),
+            _FakeChar("0000fff2-0000-1000-8000-00805f9b34fb", ["write"]),
+        ],
+    )
+
+    assert not _service_has_qiui_profile(service, KEYPOD)
+
+
+def test_service_profile_accepts_write_without_response() -> None:
+    """QIUI devices may expose write-without-response/indicate variants."""
+    service = _FakeService(
+        "0000ac3a-0000-1000-8000-00805f9b34fb",
+        [
+            _FakeChar(
+                "0000ac3b-0000-1000-8000-00805f9b34fb",
+                ["write-without-response"],
+            ),
+            _FakeChar("0000ac3c-0000-1000-8000-00805f9b34fb", ["indicate"]),
+        ],
+    )
+
+    assert _service_has_qiui_profile(service, PEAR_FLOWER)
+    assert not _service_has_qiui_profile(service, CELLMATE)

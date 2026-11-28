@@ -59,6 +59,7 @@
       "invalid_address": "Enter a Bluetooth address in the form AA:BB:CC:DD:EE:FF.",
       "device_not_found": "No device with that Bluetooth address is bound to the platform. Fill in the model and serial number manually, then try again.",
       "model_required": "The platform did not report the model. Select the model manually, then try again.",
+      "not_qiui_device": "This device does not expose a supported QIUI Bluetooth profile.",
       "unsupported_device": "This model is not supported by the public QIUI API.",
       "serial_required": "The serial number is required because the platform did not return one."
     },

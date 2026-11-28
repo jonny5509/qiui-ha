@@ -17,7 +17,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 
 from .api import QiuiApiClient
-from .ble import async_probe_family, async_probe_family_profile
+from .ble import async_probe_family_profile
 from .const import (
     COMMAND_FORMATS,
     CONF_ADDRESS,
@@ -275,6 +275,7 @@ class QiuiConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         record: dict[str, Any] = {}
         query_failed = False
+        probed_family, probed = await async_probe_family_profile(self.hass, address)
 
         try:
             await self._api.async_add_device(address)
@@ -298,10 +299,14 @@ class QiuiConfigFlow(ConfigFlow, domain=DOMAIN):
         if family is None and not type_id and not (query_failed and not serial):
             # No point in probing when the platform does not know the device
             # *and* there is no serial yet: the entry cannot be created anyway.
-            family = await self._async_guess_family(address)
+            family = probed_family or (
+                self._discovered_family if self._discovered_address == address else None
+            )
             type_id = type_id_from_family(family)
 
-        if query_failed and not serial:
+        if probed and probed_family is None and family is None:
+            errors["base"] = "not_qiui_device"
+        elif query_failed and not serial:
             errors["base"] = "device_not_found"
         elif family is None:
             errors["base"] = "unsupported_device" if type_id else "model_required"
@@ -331,19 +336,6 @@ class QiuiConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_ENVIRONMENT: self._environment,
             },
         )
-
-    async def _async_guess_family(self, address: str) -> FamilySpec | None:
-        """Infer the model from the advertisement or from a GATT probe."""
-        if (
-            self._discovered_address == address
-            and self._discovered_family is not None
-        ):
-            return self._discovered_family
-
-        family = await async_probe_family(self.hass, address)
-        if family is not None:
-            self._discovered_family = family
-        return family
 
     # -- Bluetooth auto-discovery -------------------------------------------
 
