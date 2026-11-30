@@ -14,6 +14,7 @@ from custom_components.qiui.const import (
     METAL_SHAKE,
     PEAR_FLOWER,
     SERVICE_UUID_FAMILIES,
+    SISSY_STAR,
     families_for_service_uuids,
     family_for_service_uuids,
     normalise_uuid,
@@ -55,6 +56,7 @@ def test_shared_bluetooth_profiles() -> None:
     assert {family.key for family in families_for_service_uuids(["fee5"])} == {
         "metal_lock",
         "metal_shake",
+        "sissy_star",
     }
 
 
@@ -111,6 +113,7 @@ def test_service_profile_requires_expected_write_notify_chars() -> None:
 
     assert _service_has_qiui_profile(service, METAL_LOCK)
     assert _service_has_qiui_profile(service, METAL_SHAKE)
+    assert _service_has_qiui_profile(service, SISSY_STAR)
 
 
 def test_service_profile_rejects_lookalike_service() -> None:
@@ -125,6 +128,7 @@ def test_service_profile_rejects_lookalike_service() -> None:
 
     assert not _service_has_qiui_profile(service, METAL_LOCK)
     assert not _service_has_qiui_profile(service, METAL_SHAKE)
+    assert not _service_has_qiui_profile(service, SISSY_STAR)
 
 
 def test_service_profile_checks_properties() -> None:

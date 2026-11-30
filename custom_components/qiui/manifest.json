@@ -20,6 +20,10 @@
     {
       "service_uuid": "0000ac3a-0000-1000-8000-00805f9b34fb",
       "connectable": true
+    },
+    {
+      "service_uuid": "00000b30-0000-1000-8000-00805f9b34fb",
+      "connectable": true
     }
   ],
   "documentation": "https://github.com/walte/ha-qiui",

@@ -48,6 +48,8 @@ over the internet, through the platform's MQTT/4G endpoints.
 | Cag Ink (III) / CellMate Pro 4G | 10 | ✅ | shock, timed shock/unlock | Bluetooth **and** 4G cloud |
 | Metal Lock | 13 | ✅ | timed lock | |
 | Metal Shake Lock | 15 | ✅ | vibration, timed vibration, linear vibration, timed lock | |
+| SissyStar (I) | 19 | ✅ | timed lock | |
+| Key Pod Metal (I) | 20 | ✅ | timed lock | |
 | Pear Flower Three | 18 | ✅ | vibration, shock, timed vibration/shock, offline mode | lock/unlock advance one detent per step |
 
 Older models without a documented endpoint (types 2, 3, 5, 9, 12) can be added

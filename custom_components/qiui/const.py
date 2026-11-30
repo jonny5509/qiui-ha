@@ -384,6 +384,24 @@ _PEAR_FLOWER_ENDPOINTS: Final[Mapping[str, str]] = {
     CMD_RESET: "/device/pearFlowerThree/generatePearFlowerThreeReset",
 }
 
+_SISSY_STAR_ENDPOINTS: Final[Mapping[str, str]] = {
+    CMD_TOKEN: "/device/sissyStarLock/getToyToken",
+    CMD_DECRYPT: "/device/sissyStarLock/decryBluetoothCommand",
+    CMD_UNLOCK: "/device/sissyStarLock/getSissyStarUnLockCmd",
+    CMD_LOCK: "/device/sissyStarLock/getSissyStarLockCmd",
+    CMD_TIMING_LOCK: "/device/sissyStarLock/getSissyStarTimingLockCmd",
+    CMD_CLEAR_TIMING_LOCK: "/device/sissyStarLock/getSissyStarLockClearTimingLockCmd",
+}
+
+_KEYPOD_METAL_ENDPOINTS: Final[Mapping[str, str]] = {
+    CMD_TOKEN: "/device/keypodMetal/getToyToken",
+    CMD_DECRYPT: "/device/keypodMetal/decryBluetoothCommand",
+    CMD_UNLOCK: "/device/keypodMetal/getKeyPodMetalUnlock",
+    CMD_LOCK: "/device/keypodMetal/getKeyPodMetalLock",
+    CMD_TIMING_LOCK: "/device/keypodMetal/getKeyPodMetalTiming",
+    CMD_CLEAR_TIMING_LOCK: "/device/keypodMetal/getKeyPodMetalCancelTiming",
+}
+
 # ---------------------------------------------------------------------------
 # Families
 # ---------------------------------------------------------------------------
@@ -840,12 +858,86 @@ PEAR_FLOWER: Final = FamilySpec(
     ),
 )
 
+SISSY_STAR: Final = FamilySpec(
+    key="sissy_star",
+    name="SissyStar",
+    type_ids=(19,),
+    endpoints=_SISSY_STAR_ENDPOINTS,
+    service_uuid="0000fee5-0000-1000-8000-00805f9b34fb",
+    write_uuid="00003ff5-0000-1000-8000-00805f9b34fb",
+    notify_uuid="00003ff6-0000-1000-8000-00805f9b34fb",
+    buttons=(
+        ButtonSpec(
+            key="timing_lock",
+            name="Start timed lock",
+            command=CMD_TIMING_LOCK,
+            icon="mdi:lock-clock",
+        ),
+        ButtonSpec(
+            key="clear_timing_lock",
+            name="Clear timed lock",
+            command=CMD_CLEAR_TIMING_LOCK,
+            icon="mdi:calendar-remove",
+        ),
+    ),
+    numbers=(
+        NumberSpec(
+            key="timing_seconds",
+            name="Timing duration",
+            param="timingDuration",
+            minimum=1,
+            maximum=8640000,
+            default=3600,
+            unit="s",
+            icon="mdi:timer-sand",
+        ),
+    ),
+)
+
+KEYPOD_METAL: Final = FamilySpec(
+    key="keypod_metal",
+    name="Key Pod Metal",
+    type_ids=(20,),
+    endpoints=_KEYPOD_METAL_ENDPOINTS,
+    service_uuid="00000b30-0000-1000-8000-00805f9b34fb",
+    write_uuid="00000b32-0000-1000-8000-00805f9b34fb",
+    notify_uuid="00000b31-0000-1000-8000-00805f9b34fb",
+    buttons=(
+        ButtonSpec(
+            key="timing_lock",
+            name="Start timed lock",
+            command=CMD_TIMING_LOCK,
+            icon="mdi:lock-clock",
+        ),
+        ButtonSpec(
+            key="clear_timing_lock",
+            name="Clear timed lock",
+            command=CMD_CLEAR_TIMING_LOCK,
+            icon="mdi:calendar-remove",
+        ),
+    ),
+    numbers=(
+        NumberSpec(
+            key="timing_seconds",
+            name="Timing duration",
+            param="timingDuration",
+            minimum=1,
+            maximum=8640000,
+            default=3600,
+            unit="s",
+            icon="mdi:timer-sand",
+        ),
+    ),
+)
+
 FAMILIES: Final[tuple[FamilySpec, ...]] = (
     KEYPOD,
     CELLMATE,
     CELLMATE_4G,
     METAL_LOCK,
     METAL_SHAKE,
+    SISSY_STAR,
+    KEYPOD_METAL,
     PEAR_FLOWER,
 )
 
@@ -924,6 +1016,8 @@ MODEL_NAMES: Final[Mapping[int, str]] = {
     13: "Metal Lock",
     15: "Metal Shake Lock",
     18: "Pear Flower Three",
+    19: "SissyStar (I)",
+    20: "Key Pod Metal (I)",
 }
 
 TYPE_ID_TO_FAMILY: Final[Mapping[int, FamilySpec]] = {
