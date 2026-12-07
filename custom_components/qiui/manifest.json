@@ -31,5 +31,5 @@
   "iot_class": "assumed_state",
   "issue_tracker": "https://github.com/jonny5509/qiui-ha/issues",
   "loggers": ["custom_components.qiui"],
-  "version": "0.2.0"
+  "version": "0.2.1"
 }
