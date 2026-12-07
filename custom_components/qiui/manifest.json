@@ -1,7 +1,7 @@
 {
   "domain": "qiui",
   "name": "QIUI",
-  "codeowners": ["@walte"],
+  "codeowners": ["@jonny5509"],
   "config_flow": true,
   "dependencies": ["bluetooth"],
   "bluetooth": [
@@ -26,10 +26,10 @@
       "connectable": true
     }
   ],
-  "documentation": "https://github.com/walte/ha-qiui",
+  "documentation": "https://github.com/jonny5509/qiui-ha",
   "integration_type": "device",
   "iot_class": "assumed_state",
-  "issue_tracker": "https://github.com/walte/ha-qiui/issues",
+  "issue_tracker": "https://github.com/jonny5509/qiui-ha/issues",
   "loggers": ["custom_components.qiui"],
   "version": "0.2.0"
 }

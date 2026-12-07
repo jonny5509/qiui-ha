@@ -1,5 +1,7 @@
 # QIUI for Home Assistant
 
+[![Downloads](https://img.shields.io/github/downloads/jonny5509/qiui-ha/total?label=downloads)](https://github.com/jonny5509/qiui-ha/releases) [![Version](https://img.shields.io/github/v/release/jonny5509/qiui-ha?display_name=tag&sort=semver)](https://github.com/jonny5509/qiui-ha/releases/latest) [![HACS Compatible](https://img.shields.io/badge/HACS-Compatible-41BDF5.svg)](https://hacs.xyz/)
+
 Control QIUI Bluetooth devices from Home Assistant, using the official
 [QIUI Open Platform](https://developers.qiuitoy.com) for command generation and
 Bluetooth (a local adapter, or an ESP32 running ESPHome as a proxy) for the
